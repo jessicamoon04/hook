@@ -88,15 +88,16 @@
 <main class="wrap">
   <article class="doc">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: 5 November 2026</p>
+    <p class="updated">Last updated: 30 November 2026</p>
 
     <div class="summary">
       <p><strong>The short version:</strong></p>
       <ul>
         <li>Messages and links you paste are checked in your browser. We never receive your messages.</li>
+        <li>The second read of a message runs on your own device when your browser has Google&rsquo;s on-device model. Your message is only sent to Google&rsquo;s cloud model if you click the button that asks for it.</li>
         <li>To check a website&rsquo;s age, only its bare domain name (for example <code>example.com</code>) is looked up.</li>
         <li>Short links (for example <code>bit.ly/abc</code>) are sent to our server so it can ask the short-link service where they lead.</li>
-        <li>We don&rsquo;t use cookies, analytics, advertising or accounts.</li>
+        <li>We don&rsquo;t use analytics, advertising or accounts. When you check a message, Google&rsquo;s Firebase and reCAPTCHA services load to protect the AI feature from abuse.</li>
       </ul>
     </div>
 
@@ -104,12 +105,21 @@
     <p>Hook Check is run by Big Chi. If you have a question about this policy or your data, email <a href="mailto:jotesbychicollections@gmail.com">jotesbychicollections@gmail.com</a>.</p>
 
     <h2>What you paste into the checker</h2>
-    <p>When you paste a link, email or text message, the checking happens inside your own browser, including the check for scam wording in messages. The text is not sent to us, not stored, and is gone when you close or reload the page. The only exceptions are the domain names and short links described below.</p>
+    <p>When you paste a link, email or text message, the checking happens inside your own browser, including the check for scam wording in messages. The text is not sent to us, not stored, and is gone when you close or reload the page. The only exceptions are the domain names and short links described below, and the cloud second read, which only happens if you ask for it.</p>
+
+    <h2>The second read of a message</h2>
+    <p>When you paste a message, Hook Check can ask a language model to read it and explain whether it looks like a scam. This uses <a href="https://firebase.google.com/docs/ai-logic" target="_blank" rel="noopener noreferrer">Firebase AI Logic<span class="sr-only"> (opens in a new tab)</span></a>, a Google service, in one of two ways:</p>
+    <ul>
+      <li><strong>On your device.</strong> If your browser has Google&rsquo;s Gemini Nano model installed (for example, Chrome on a computer), the message is read by that model on your own device. It is not sent to us or to Google. The result shows &ldquo;Read on your device&rdquo;.</li>
+      <li><strong>In the cloud, only if you choose it.</strong> If your browser can&rsquo;t read the message on the device, Hook Check asks first. Only if you click the button is your message, together with a short summary of what our link checks found, sent through Firebase to Google&rsquo;s Gemini model. The result shows &ldquo;Read in the cloud&rdquo;. We don&rsquo;t receive or keep a copy.</li>
+    </ul>
+    <p>Hook Check uses Google&rsquo;s free tier of the Gemini API. Under <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Google&rsquo;s Gemini API terms<span class="sr-only"> (opens in a new tab)</span></a>, Google may use what is sent on the free tier to improve its products, and people at Google may review it. Before you choose the cloud read, remove anything private, such as your own account numbers, codes or passwords. If you don&rsquo;t want a message to leave your device, choose &ldquo;Not now&rdquo;.</p>
+    <p>To protect the AI feature from abuse, the first time you check a message the page loads Google&rsquo;s <a href="https://firebase.google.com/docs/app-check" target="_blank" rel="noopener noreferrer">Firebase App Check<span class="sr-only"> (opens in a new tab)</span></a> with reCAPTCHA v3, and Firebase Remote Config, which holds our settings for the feature. reCAPTCHA looks at technical signals from your browser to tell people from automated traffic, under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google&rsquo;s Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a>. Firebase saves a random app ID and its settings in your browser&rsquo;s storage. None of this includes your message.</p>
 
     <h2>Website age lookups</h2>
     <p>To tell you how old a website is, Hook Check sends only the domain name (for example <code>example.com</code>, never the full link or your message) to our server function. That function asks the public registration lookup service (RDAP) run by the registry for that domain ending, which it finds using the official list published by <a href="https://www.iana.org" target="_blank" rel="noopener noreferrer">IANA<span class="sr-only"> (opens in a new tab)</span></a>. If the registry doesn&rsquo;t answer, it asks <a href="https://rdap.org" target="_blank" rel="noopener noreferrer">rdap.org<span class="sr-only"> (opens in a new tab)</span></a>, a free lookup service, instead.</p>
     <p>We don&rsquo;t keep a record of these lookups. To keep the site fast, our hosting provider may cache each answer (the domain name and its registration date) for up to 24 hours. The cached answer does not include who asked.</p>
-    <p>Your browser only ever talks to our own site. rdap.org and the registries see a request from our server, not from you, so they don&rsquo;t receive your IP address.</p>
+    <p>For these lookups your browser only talks to our own site. rdap.org and the registries see a request from our server, not from you, so they don&rsquo;t receive your IP address.</p>
 
     <h2>Short link lookups</h2>
     <p>If you check a shortened link from a well-known service such as bit.ly, TinyURL or t.co, Hook Check sends that short link (never your message) to our server function. The function asks the short-link service where the link leads and sends back the address it points to. It never opens that address, so nothing on the destination page is loaded.</p>
@@ -120,22 +130,22 @@
     <p>A shared result link contains the checked link in its address (after <code>?check=</code>). When someone opens a shared result link, that address reaches Vercel like any other page request.</p>
 
     <h2>Fonts and other files</h2>
-    <p>Every font, image and script on Hook Check is served from our own site. We don&rsquo;t load anything from other companies&rsquo; servers, and we don&rsquo;t embed videos, maps, social media widgets or other outside content.</p>
+    <p>Every font and image on Hook Check is served from our own site, and so is our own code, including the Firebase code. The one outside script is Google&rsquo;s reCAPTCHA, which loads when you check a message, as described above. We don&rsquo;t embed videos, maps, social media widgets or other outside content.</p>
 
     <h2>Second-opinion buttons and outside links</h2>
     <p>The Google Safe Browsing and VirusTotal buttons send the link you checked to that service, and only when you click them. Those services, and any other site we link to, have their own privacy policies.</p>
 
     <h2>Cookies and tracking</h2>
-    <p>Hook Check does not set cookies, does not store anything on your device, and does not use analytics, advertising or tracking tools. See our <a href="cookies.html">Cookie Policy</a> for details. The share buttons copy text to your clipboard, or open your device&rsquo;s share menu. Nothing is sent to us.</p>
+    <p>Hook Check does not set its own cookies and does not use analytics, advertising or tracking tools. When you check a message, Firebase saves a random app ID and settings in your browser&rsquo;s storage, and Google&rsquo;s reCAPTCHA may set its own security cookie. See our <a href="cookies.html">Cookie Policy</a> for details. The share buttons copy text to your clipboard, or open your device&rsquo;s share menu. Nothing is sent to us.</p>
 
     <h2>Why we can handle this information</h2>
-    <p>The only information involved is what is technically necessary to show you the site and run the check you asked for. Under the Nigeria Data Protection Act 2023, and the UK or EU GDPR where they apply, we rely on our legitimate interest in providing a working, secure service. We don&rsquo;t sell information, use it for advertising, or share it with anyone beyond the providers named on this page.</p>
+    <p>The only information involved is what is technically necessary to show you the site and run the check you asked for. Under the Nigeria Data Protection Act 2023, and the UK or EU GDPR where they apply, we rely on our legitimate interest in providing a working, secure service. Sending a message to the cloud model relies on your consent, which you give by clicking the button and can withhold by choosing &ldquo;Not now&rdquo;. We don&rsquo;t sell information, use it for advertising, or share it with anyone beyond the providers named on this page.</p>
 
     <h2>Children</h2>
     <p>Hook Check does not knowingly collect personal information from anyone, including children.</p>
 
     <h2>Your rights</h2>
-    <p>Because we don&rsquo;t collect or store personal information ourselves, there is normally nothing for us to access, correct or delete. Our hosting provider processes the technical data described above under its own policy. If you have a question or request, email <a href="mailto:jotesbychicollections@gmail.com">jotesbychicollections@gmail.com</a> and we&rsquo;ll answer within 30 days. If you&rsquo;re not happy with our answer, you can complain to the <a href="https://ndpc.gov.ng" target="_blank" rel="noopener noreferrer">Nigeria Data Protection Commission<span class="sr-only"> (opens in a new tab)</span></a> or the data protection authority where you live.</p>
+    <p>Because we don&rsquo;t collect or store personal information ourselves, there is normally nothing for us to access, correct or delete. Our hosting provider and Google process the technical data described above under their own policies. If you have a question or request, email <a href="mailto:jotesbychicollections@gmail.com">jotesbychicollections@gmail.com</a> and we&rsquo;ll answer within 30 days. If you&rsquo;re not happy with our answer, you can complain to the <a href="https://ndpc.gov.ng" target="_blank" rel="noopener noreferrer">Nigeria Data Protection Commission<span class="sr-only"> (opens in a new tab)</span></a> or the data protection authority where you live.</p>
 
     <h2>Changes to this policy</h2>
     <p>If we change how Hook Check handles information, we&rsquo;ll update this page and the date at the top.</p>

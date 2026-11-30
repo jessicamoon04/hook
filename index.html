@@ -373,6 +373,53 @@
   .mc-quote { font: 500 13px var(--mono); overflow-wrap: anywhere; }
   .msgcheck .sev { background: var(--surface); border: 1px solid var(--line); }
   .mc-signs p { margin: 2px 0 0; font-size: 14.5px; }
+
+  /* ---------- second read (Gemini Nano on device, or Gemini in the cloud with consent) ---------- */
+  .aicheck {
+    grid-column: 1 / -1;
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    display: grid;
+    gap: 12px;
+  }
+  .aicheck[data-level="high"] { --v: var(--danger); --v-bg: var(--danger-bg); }
+  .aicheck[data-level="med"]  { --v: var(--warn);   --v-bg: var(--warn-bg); }
+  .aicheck[data-level="low"]  { --v: var(--ok);     --v-bg: var(--ok-bg); }
+  .ai-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .ai-label { font: 700 13px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .ai-src {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 600 13px/1.3 var(--body);
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .ai-src::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--muted); flex: none; }
+  .ai-src[data-src="device"] { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: var(--ok-bg); }
+  .ai-src[data-src="device"]::before { background: var(--ok); }
+  .ai-src[data-src="cloud"]::before { background: var(--accent); }
+  .ai-body { display: grid; gap: 12px; }
+  .ai-title { margin: 0; font: 400 32px/1.05 var(--display); color: var(--v, var(--ink)); }
+  .ai-lede { margin: 0; font-size: 15px; max-width: 75ch; }
+  .ai-who { margin: 0; font-size: 14.5px; color: var(--muted); }
+  .ai-who b { color: var(--ink); }
+  .ai-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; margin-top: 4px; }
+  .ai-cols h3 { font: 700 13px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .ai-flags { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ai-flags li { border-left: 3px solid var(--v, var(--line)); padding-left: 12px; }
+  .ai-flags p { margin: 2px 0 0; font-size: 14.5px; }
+  .ai-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; }
+  .ai-wait { margin: 0; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+  .ai-wait::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+  .ai-ask { margin: 0; font-size: 15px; max-width: 75ch; }
+  .ai-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ai-actions .btn { padding: 10px 16px; font-size: 14.5px; }
+  .btn-quiet { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-quiet:hover { background: var(--bg); }
+  .ai-fine { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
+  .ai-fine a { color: inherit; }
   .ll-title { margin: 0; font-weight: 600; }
   .ll-items { display: flex; flex-wrap: wrap; gap: 8px; }
   .ll-item {
@@ -639,14 +686,15 @@
     .nav .btn { display: none; }
     .hero-ctas .btn, .cta-actions .btn, .btn-check { flex: 1 1 100%; }
     .checker-card, .cta-box { padding: 22px; }
-    .details, .verdict, .linklist, .msgcheck { padding: 20px; }
+    .details, .verdict, .linklist, .msgcheck, .aicheck { padding: 20px; }
+    .ai-cols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .ll-item code { max-width: 22ch; }
     .foot-grid { grid-template-columns: minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .meter i { transition: none; }
-    .sev-wait { animation: none; }
+    .sev-wait, .ai-wait::before { animation: none; }
   }
 </style>
 </head>
@@ -845,7 +893,7 @@
         <button class="btn btn-primary btn-check" type="submit" id="check-btn">Check for phishing</button>
         <span class="hint" id="url-hint">Enter to check, Shift+Enter for a new line.</span>
       </div>
-      <p class="form-note" id="form-note">Your text is checked in your browser and never stored. Only each website&rsquo;s domain name (like <code>example.com</code>) is sent to our server to look up its age, plus any short links (like <code>bit.ly/...</code>) to see where they lead. <a href="privacy.html">Privacy Policy</a></p>
+      <p class="form-note" id="form-note">Your text is checked in your browser and never stored. Only each website&rsquo;s domain name (like <code>example.com</code>) is sent to our server to look up its age, plus any short links (like <code>bit.ly/...</code>) to see where they lead. Messages are only sent to Google&rsquo;s cloud model if you ask. <a href="privacy.html">Privacy Policy</a></p>
       <p class="form-error" id="url-error" role="alert"></p>
       <div class="examples" id="examples">
         <span>Try an example:</span>
@@ -863,6 +911,13 @@
       <p class="mc-title" id="mc-title"></p>
       <p class="mc-lede" id="mc-lede"></p>
       <ul class="mc-signs" id="mc-signs" aria-label="Warning signs in the message"></ul>
+    </div>
+    <div class="aicheck" id="aicheck" hidden>
+      <div class="ai-head">
+        <span class="ai-label">Second read of the message</span>
+        <span class="ai-src" id="ai-src" hidden></span>
+      </div>
+      <div class="ai-body" id="ai-body"></div>
     </div>
     <div class="linklist" id="linklist" hidden>
       <p class="ll-title" id="ll-title"></p>
@@ -918,7 +973,7 @@
     <li>
       <span class="step-num" aria-hidden="true">2</span>
       <h3>We inspect it</h3>
-      <p>Fake brand names, misspellings, risky downloads, where short links lead, scam wording in messages, and how old the website is.</p>
+      <p>Fake brand names, misspellings, risky downloads, where short links lead, scam wording in messages, and how old the website is. Gemini then reads the message itself, on your device when your browser can.</p>
     </li>
     <li>
       <span class="step-num" aria-hidden="true">3</span>
@@ -986,7 +1041,7 @@
           </svg>
           Hook Check
         </a>
-        <p>A free tool that spots the warning signs in suspicious links before you click. Messages you paste never leave your device. Only domain names and short links are sent, to look up their age and where they lead.</p>
+        <p>A free tool that spots the warning signs in suspicious links and messages before you click. Messages you paste stay on your device unless you choose a cloud read. Only domain names and short links are sent, to look up their age and where they lead.</p>
       </div>
       <div>
         <h3>Product</h3>
@@ -1021,6 +1076,7 @@
   </div>
 </footer>
 
+<script src="assets/hook-ai.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1809,7 +1865,9 @@
     var isMessage = /\s/.test(text);
     var links = isMessage ? extractLinks(text) : [text];
     var msg = isMessage ? scanMessage(text) : null;
-    if (!links.length && !msg) {
+    // With the AI loaded, a message with no links or keywords ("Hi mum, new number...") still gets a read
+    var aiOnly = isMessage && !!window.HookAI;
+    if (!links.length && !msg && !aiOnly) {
       setError("We couldn't find any links or common scam wording in that text. If you have the link itself, paste it on its own.");
       return false;
     }
@@ -1823,7 +1881,7 @@
       }
       items.push({ result: r, age: undefined });
     }
-    if (!items.length && !msg) { setError("None of the links in that text could be read. Try pasting the link on its own."); return false; }
+    if (!items.length && !msg && !aiOnly) { setError("None of the links in that text could be read. Try pasting the link on its own."); return false; }
 
     setError("");
     $("share-status").textContent = "";
@@ -1841,6 +1899,7 @@
     announceVerdict();
 
     var token = state.token;
+    startAI(isMessage ? text : null, items, token, !items.length && !msg);
     items.forEach(function (it) {
       if (needsAge(it.result)) {
         lookupAge(it.result.parts.reg).then(function (info) {
@@ -1874,6 +1933,184 @@
       }
     });
     return true;
+  }
+
+  /* ---------- second read with Firebase AI Logic (assets/hook-ai.js, source in src/ai.js) ---------- */
+  // Gemini Nano reads the message inside Chrome when it's on the device. Anything sent to the
+  // cloud model needs a click first, because private messages are the whole point of this tool.
+
+  var AI_TITLES = { scam: "This message is a scam", suspicious: "Be careful with this message", looks_safe: "This message looks genuine" };
+  var AI_TONE = { scam: "high", suspicious: "med", looks_safe: "low" };
+  var GEMINI_TERMS = "https://ai.google.dev/gemini-api/terms";
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function aiPanel(tone) {
+    var box = $("aicheck");
+    box.hidden = false;
+    if (tone) box.setAttribute("data-level", tone); else box.removeAttribute("data-level");
+    $("ai-src").hidden = true;
+    var body = $("ai-body");
+    body.textContent = "";
+    return body;
+  }
+
+  function aiNote(text) { aiPanel().appendChild(el("p", "ai-lede", text)); }
+  function aiWait(text) { aiPanel().appendChild(el("p", "ai-wait", text)); }
+
+  function aiButton(label, cls, onClick) {
+    var b = el("button", "btn " + cls, label);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  // What our own link checks found, so the model doesn't contradict them
+  function linkNotes(items) {
+    return items.slice(0, 5).map(function (it) {
+      var v = view(it);
+      var name = it.result.parts ? it.result.parts.reg : it.result.input;
+      var top = v.findings.filter(function (f) { return f.level === "high" || f.level === "med"; })
+        .slice(0, 2).map(function (f) { return f.title; }).join("; ");
+      return name + " (" + TITLES[v.kind] + ", " + v.score + "/100 risk" + (top ? ": " + top : "") + ")";
+    }).join(", ");
+  }
+
+  function startAI(text, items, token, aiOnly) {
+    if (!text || !window.HookAI) { $("aicheck").hidden = true; return; }
+    var notes = linkNotes(items);
+    aiWait("Checking whether this browser can read the message privately...");
+    window.HookAI.plan(text).then(function (p) {
+      if (token !== state.token) return;
+      if (!p.enabled) {
+        if (aiOnly) aiNote("We couldn't find any links or common scam wording in that text. If you have the link itself, paste it on its own.");
+        else $("aicheck").hidden = true;
+        return;
+      }
+      if (p.runsLocally) aiRun(text, notes, token, "auto", "Reading the message on your device with Gemini Nano...");
+      else aiAsk(text, notes, token, p);
+    }).catch(function () { if (token === state.token) $("aicheck").hidden = true; });
+  }
+
+  // The local model can't run this time, so explain why and let the visitor choose
+  function aiAsk(text, notes, token, p) {
+    var body = aiPanel();
+    if (p.tooLongForCloud) {
+      body.appendChild(el("p", "ai-ask", "This message is too long for a second read. Paste just the part that asks you to do something."));
+      return;
+    }
+    var canDownload = (p.local === "downloadable" || p.local === "downloading") && !p.tooLongForDevice;
+    var why = p.tooLongForDevice && p.local === "available"
+      ? "This message is longer than the on-device model can read in one go."
+      : canDownload
+        ? "Chrome can read this message privately on your device, but its Gemini Nano model isn't downloaded yet. It's a one-time download of a few gigabytes."
+        : "This browser can't run an on-device model, so the message can't be read privately here. Chrome on a computer can.";
+    body.appendChild(el("p", "ai-ask", why));
+
+    // With no local model the hybrid SDK falls back to the cloud itself; otherwise we ask for the cloud directly
+    var cloudRoute = p.local === "unavailable" ? "auto" : "cloud";
+    var actions = el("div", "ai-actions");
+    if (canDownload) {
+      actions.appendChild(aiButton("Download the on-device model", "btn-primary", function () { aiDownload(text, notes, token); }));
+    }
+    actions.appendChild(aiButton(canDownload ? "Read it in the cloud instead" : "Send it to Gemini in the cloud", canDownload ? "btn-quiet" : "btn-primary", function () {
+      aiRun(text, notes, token, cloudRoute, "Sending the message to Gemini in the cloud...");
+    }));
+    actions.appendChild(aiButton("Not now", "btn-quiet", function () { $("aicheck").hidden = true; }));
+    body.appendChild(actions);
+
+    var fine = el("p", "ai-fine", "The cloud option sends this message to Google's Gemini model through Firebase. Hook Check doesn't keep it, but on the free tier Google may use it to improve its products (");
+    var a = el("a", null, "Gemini terms");
+    a.href = GEMINI_TERMS; a.target = "_blank"; a.rel = "noopener noreferrer";
+    fine.appendChild(a);
+    fine.appendChild(document.createTextNode("). Remove your own account numbers or codes first."));
+    body.appendChild(fine);
+  }
+
+  function aiDownload(text, notes, token) {
+    aiWait("Downloading Gemini Nano to this device: 0%");
+    var line = $("ai-body").firstChild;
+    window.HookAI.downloadLocalModel(function (loaded) {
+      line.textContent = "Downloading Gemini Nano to this device: " + Math.round(loaded * 100) + "%";
+    }).then(function () {
+      if (token !== state.token) return;
+      aiRun(text, notes, token, "auto", "Reading the message on your device with Gemini Nano...");
+    }).catch(function () {
+      if (token !== state.token) return;
+      aiNote("The download didn't finish. Check your connection and free disk space, then try again.");
+    });
+  }
+
+  function aiRun(text, notes, token, route, waitText) {
+    aiWait(waitText);
+    window.HookAI.analyzeMessage(text, notes, route).then(function (r) {
+      if (token !== state.token) return;
+      aiRender(r);
+    }).catch(function (e) {
+      if (token !== state.token) return;
+      console.warn("Second read failed:", e);
+      var body = aiPanel();
+      body.appendChild(el("p", "ai-ask", "The second read didn't work this time. The checks above still stand."));
+      if (route === "auto") {
+        var actions = el("div", "ai-actions");
+        actions.appendChild(aiButton("Try Gemini in the cloud", "btn-quiet", function () {
+          aiRun(text, notes, token, "cloud", "Sending the message to Gemini in the cloud...");
+        }));
+        body.appendChild(actions);
+      }
+    });
+  }
+
+  function aiRender(r) {
+    var body = aiPanel(AI_TONE[r.verdict]);
+    var src = $("ai-src");
+    src.hidden = false;
+    src.setAttribute("data-src", r.source);
+    var secs = (r.ms / 1000).toFixed(1) + " s";
+    src.textContent = r.source === "device"
+      ? "Read on your device by Gemini Nano · nothing sent · " + secs
+      : "Read in the cloud by Gemini · " + secs;
+
+    body.appendChild(el("p", "ai-title", AI_TITLES[r.verdict]));
+    if (r.headline) body.appendChild(el("p", "ai-lede", r.headline));
+    if (r.impersonating) {
+      var who = el("p", "ai-who", "Pretends to be ");
+      who.appendChild(el("b", null, r.impersonating));
+      body.appendChild(who);
+    }
+
+    if (r.redFlags.length || r.nextSteps.length) {
+      var cols = el("div", "ai-cols");
+      if (r.redFlags.length) {
+        var fl = el("div");
+        fl.appendChild(el("h3", null, "Why"));
+        var ul = el("ul", "ai-flags");
+        r.redFlags.forEach(function (f) {
+          var li = el("li");
+          if (f.quote) li.appendChild(span("mc-quote", "“" + f.quote + "”"));
+          li.appendChild(el("p", null, f.why));
+          ul.appendChild(li);
+        });
+        fl.appendChild(ul);
+        cols.appendChild(fl);
+      }
+      if (r.nextSteps.length) {
+        var st = el("div");
+        st.appendChild(el("h3", null, "What to do"));
+        var ol = el("ol", "ai-steps");
+        r.nextSteps.forEach(function (s) { ol.appendChild(el("li", null, s)); });
+        st.appendChild(ol);
+        cols.appendChild(st);
+      }
+      body.appendChild(cols);
+    }
+    body.appendChild(el("p", "ai-fine", "This read comes from a language model and can be wrong. If it disagrees with the checks above, trust the warning signs."));
+    announce("Second read: " + AI_TITLES[r.verdict] + ". " + (r.source === "device" ? "Read on your device." : "Read in the cloud."));
   }
 
   /* ---------- sharing ---------- */

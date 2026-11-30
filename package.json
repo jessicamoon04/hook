@@ -1,7 +1,16 @@
 {
   "name": "hook-check",
   "private": true,
+  "scripts": {
+    "bundle": "esbuild src/ai.js --bundle --minify --format=iife --target=es2020 --legal-comments=linked --outfile=assets/hook-ai.js"
+  },
   "engines": {
     "node": "22.x"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
